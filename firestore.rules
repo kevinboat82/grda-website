@@ -33,6 +33,12 @@ service cloud.firestore {
       allow read: if true;
       allow write: if request.auth != null;
     }
+
+    // Match the adverts collection
+    match /adverts/{advert} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
     
     // Default deny for everything else
     match /{document=**} {

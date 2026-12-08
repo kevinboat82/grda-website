@@ -116,7 +116,7 @@ const BulletinUpload = () => {
             const source = sources.find((s) => s.id === sourceId);
             const sourceName =
                 sourceType === 'authority'
-                    ? 'GRDA Authority'
+                    ? 'GRDA'
                     : source?.name || '';
 
             let successCount = 0;

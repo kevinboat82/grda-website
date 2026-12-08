@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Play, Pause } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import './HeroSlider.css';
 
 // Default stories if no data is passed
@@ -82,55 +82,51 @@ export const defaultStories = [
     }
 ];
 
-const HeroSlider = ({ stories: propStories = defaultStories }) => {
-    const stories = (propStories || defaultStories).slice(0, 10);
+const HeroSlider = ({ stories: propStories = [], loading = false }) => {
+    const stories = (propStories || []).slice(0, 10);
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [isPlaying, setIsPlaying] = useState(true);
-    const [progress, setProgress] = useState(0);
     const [isTransitioning, setIsTransitioning] = useState(false);
 
-    const SLIDE_DURATION = 7000; // 7 seconds per slide
-    const PROGRESS_INTERVAL = 50;
+    useEffect(() => {
+        setCurrentIndex(0);
+    }, [stories.length, stories[0]?.id]);
 
     const goToSlide = useCallback((index) => {
-        if (isTransitioning) return;
+        if (isTransitioning || stories.length === 0) return;
         setIsTransitioning(true);
         setCurrentIndex(index);
-        setProgress(0);
         setTimeout(() => setIsTransitioning(false), 800);
-    }, [isTransitioning]);
+    }, [isTransitioning, stories.length]);
 
     const nextSlide = useCallback(() => {
+        if (stories.length === 0) return;
         goToSlide((currentIndex + 1) % stories.length);
     }, [currentIndex, stories.length, goToSlide]);
 
     const prevSlide = useCallback(() => {
+        if (stories.length === 0) return;
         goToSlide(currentIndex === 0 ? stories.length - 1 : currentIndex - 1);
     }, [currentIndex, stories.length, goToSlide]);
 
-    // Auto-play with progress bar
-    useEffect(() => {
-        if (!isPlaying) return;
-
-        const progressInterval = setInterval(() => {
-            setProgress(prev => {
-                if (prev >= 100) {
-                    nextSlide();
-                    return 0;
-                }
-                return prev + (100 / (SLIDE_DURATION / PROGRESS_INTERVAL));
-            });
-        }, PROGRESS_INTERVAL);
-
-        return () => clearInterval(progressInterval);
-    }, [isPlaying, nextSlide]);
-
-    // Reset progress when slide changes manually
-    useEffect(() => {
-        setProgress(0);
-    }, [currentIndex]);
-
-    if (!stories || stories.length === 0) return null;
+    if (loading || !stories.length) {
+        return (
+            <div className="hero-slider-premium hero-slider-loading" aria-busy="true" aria-label="Loading stories">
+                <div className="hero-slide active">
+                    <div className="hero-slide-bg hero-slide-bg--placeholder" />
+                    <div className="hero-slide-overlay" />
+                </div>
+                <div className="hero-content-layer">
+                    <div className="container">
+                        <div className="hero-loading-pulse">
+                            <div className="hero-loading-line hero-loading-line--sm" />
+                            <div className="hero-loading-line hero-loading-line--lg" />
+                            <div className="hero-loading-line hero-loading-line--md" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     const currentStory = stories[currentIndex];
 
@@ -203,35 +199,24 @@ const HeroSlider = ({ stories: propStories = defaultStories }) => {
                 <ArrowRight size={24} />
             </button>
 
-            {/* Bottom Controls */}
+            {/* Bottom Controls — manual only (no autoplay) */}
             <div className="hero-bottom-controls">
                 <div className="container">
                     <div className="hero-controls-inner">
-                        {/* Play/Pause Button */}
-                        <button
-                            className="hero-play-btn"
-                            onClick={() => setIsPlaying(!isPlaying)}
-                            aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
-                        >
-                            {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-                        </button>
-
-                        {/* Progress Indicators */}
                         <div className="hero-progress-indicators">
                             {stories.map((story, index) => (
                                 <button
                                     key={index}
+                                    type="button"
                                     className={`hero-progress-item ${index === currentIndex ? 'active' : ''}`}
                                     onClick={() => goToSlide(index)}
+                                    aria-label={`Go to slide ${index + 1}`}
                                 >
                                     <span className="progress-number">{String(index + 1).padStart(2, '0')}</span>
                                     <div className="progress-bar-wrapper">
                                         <div
                                             className="progress-bar-fill"
-                                            style={{
-                                                width: index === currentIndex ? `${progress}%` :
-                                                    index < currentIndex ? '100%' : '0%'
-                                            }}
+                                            style={{ width: index === currentIndex ? '100%' : '0%' }}
                                         />
                                     </div>
                                     <span className="progress-title">{story.title?.substring(0, 20)}...</span>
@@ -239,7 +224,6 @@ const HeroSlider = ({ stories: propStories = defaultStories }) => {
                             ))}
                         </div>
 
-                        {/* Slide Counter */}
                         <div className="hero-slide-counter">
                             <span className="current">{String(currentIndex + 1).padStart(2, '0')}</span>
                             <span className="separator">/</span>

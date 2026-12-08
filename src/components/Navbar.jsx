@@ -148,9 +148,32 @@ const Navbar = () => {
                         <NavLink to="/media" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                             Blog & Media
                         </NavLink>
-                        <NavLink to="/bulletin" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                            Bulletin
-                        </NavLink>
+
+                        <div className="dropdown-container">
+                            <span
+                                className={`nav-link has-dropdown ${
+                                    location.pathname.includes('/bulletin') ||
+                                    location.pathname.includes('/adverts')
+                                        ? 'active'
+                                        : ''
+                                }`}
+                            >
+                                Resources <span className="dropdown-indicator">+</span>
+                            </span>
+                            <div className="dropdown-menu">
+                                <div className="dropdown-menu-inner">
+                                    <NavLink to="/bulletin" className="dropdown-item">
+                                        <span>Bulletin</span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
+                                    </NavLink>
+                                    <NavLink to="/adverts" className="dropdown-item">
+                                        <span>Adverts</span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
+                                    </NavLink>
+                                </div>
+                            </div>
+                        </div>
+
                         <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                             Contact
                         </NavLink>
@@ -252,7 +275,18 @@ const Navbar = () => {
                     <NavLink to="/projects" className="mobile-nav-link" onClick={() => setIsOpen(false)}>Projects</NavLink>
                     <NavLink to="/services" className="mobile-nav-link" onClick={() => setIsOpen(false)}>Services</NavLink>
                     <NavLink to="/media" className="mobile-nav-link" onClick={() => setIsOpen(false)}>Blog & Media</NavLink>
-                    <NavLink to="/bulletin" className="mobile-nav-link" onClick={() => setIsOpen(false)}>Bulletin</NavLink>
+
+                    <div className="mobile-dropdown">
+                        <button className="mobile-dropdown-toggle" onClick={() => toggleDropdown('resources')}>
+                            <span>Resources</span>
+                            <span className={`mobile-toggle-icon ${openDropdown === 'resources' ? 'open' : ''}`}>+</span>
+                        </button>
+                        <div className={`mobile-dropdown-menu ${openDropdown === 'resources' ? 'open' : ''}`}>
+                            <NavLink to="/bulletin" className="mobile-dropdown-item" onClick={() => setIsOpen(false)}>Bulletin</NavLink>
+                            <NavLink to="/adverts" className="mobile-dropdown-item" onClick={() => setIsOpen(false)}>Adverts</NavLink>
+                        </div>
+                    </div>
+
                     <NavLink to="/contact" className="mobile-nav-link" onClick={() => setIsOpen(false)}>Contact</NavLink>
                 </div>
             </div>

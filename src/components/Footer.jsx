@@ -50,6 +50,7 @@ const Footer = () => {
                     <div className="footer-links">
                         <Link to="/media" className="footer-link">Press Releases</Link>
                         <Link to="/bulletin" className="footer-link">Bulletin</Link>
+                        <Link to="/adverts" className="footer-link">Adverts</Link>
                         <Link to="/services" className="footer-link">Regulations</Link>
                         <Link to="/services" className="footer-link">Licensing</Link>
                         <Link to="/media" className="footer-link">Gallery</Link>

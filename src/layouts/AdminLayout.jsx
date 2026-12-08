@@ -13,6 +13,7 @@ import {
     Plus,
     Newspaper,
     FolderKanban,
+    Megaphone,
 } from 'lucide-react';
 import './AdminLayout.css';
 
@@ -76,6 +77,12 @@ const AdminLayout = () => {
             label: 'Bulletins',
             active: path.includes('/admin/bulletins'),
         },
+        {
+            to: '/admin/adverts',
+            icon: Megaphone,
+            label: 'Adverts',
+            active: path.includes('/admin/adverts'),
+        },
     ];
 
     const initials = (user.email || 'A')
@@ -136,6 +143,10 @@ const AdminLayout = () => {
                     <Link to="/admin/bulletins/upload" className="sidebar-quick-btn">
                         <FileText size={16} />
                         Upload bulletin
+                    </Link>
+                    <Link to="/admin/adverts/upload" className="sidebar-quick-btn">
+                        <Megaphone size={16} />
+                        Publish advert
                     </Link>
                 </div>
 

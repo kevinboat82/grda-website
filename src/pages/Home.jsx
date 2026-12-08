@@ -14,6 +14,7 @@ import { archiveStories } from '../data/archiveStories';
 import { getSourceLabel } from '../data/bulletinSources';
 import PinkOctoberSection from '../components/PinkOctoberSection';
 import { isPinkOctober } from '../utils/pinkOctober';
+import { sortStories } from '../utils/sortStories';
 import './Home.css';
 
 // Format date for display (archive stories)
@@ -43,13 +44,9 @@ const Home = () => {
                 const storiesRef = collection(db, "stories");
                 // Avoid orderBy so stories without createdAt still load
                 const querySnapshot = await getDocs(storiesRef);
-                const storiesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-                storiesData.sort((a, b) => {
-                    const dateA = a.createdAt?.toDate?.() || new Date(a.createdAt) || new Date(0);
-                    const dateB = b.createdAt?.toDate?.() || new Date(b.createdAt) || new Date(0);
-                    return dateB - dateA;
-                });
+                const storiesData = sortStories(
+                    querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                );
 
                 if (storiesData.length > 0) {
                     // Hero: published Firebase stories only (no hardcoded placeholders mixed in)
@@ -129,7 +126,10 @@ const Home = () => {
     return (
         <>
             {/* Hero Section with Slider */}
-            <HeroSlider stories={storiesLoading && stories.length === 0 ? defaultStories : (stories.length > 0 ? stories : defaultStories)} />
+            <HeroSlider
+                loading={storiesLoading}
+                stories={stories.length > 0 ? stories : (storiesLoading ? [] : defaultStories)}
+            />
 
             {/* Hero-to-Content Transition (AGRA-inspired with train) */}
             <div className="hero-transition">

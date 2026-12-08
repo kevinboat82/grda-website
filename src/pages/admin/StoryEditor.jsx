@@ -3,7 +3,7 @@ import { collection, addDoc, doc, getDoc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '../../firebase';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Upload, X, ArrowLeft, Tag, Plus, Bold, Italic, List, ListOrdered, Heading, Quote, Type, FileText } from 'lucide-react';
+import { Upload, X, ArrowLeft, Tag, Plus, Bold, Italic, List, ListOrdered, Heading, Quote, FileText, Link as LinkIcon, Mail, Palette, Pin } from 'lucide-react';
 import './Editor.css';
 
 // Available categories
@@ -14,9 +14,30 @@ const CATEGORIES = [
     { value: 'events', label: 'Events' }
 ];
 
+const TEXT_COLORS = [
+    { name: 'Default', value: '' },
+    { name: 'GRDA Green', value: '#006B3F' },
+    { name: 'Dark Green', value: '#003d23' },
+    { name: 'Gold', value: '#B39700' },
+    { name: 'Red', value: '#CE1126' },
+    { name: 'Blue', value: '#1D4ED8' },
+    { name: 'Black', value: '#111827' },
+    { name: 'Gray', value: '#6B7280' },
+];
+
+const normalizeUrl = (raw) => {
+    const value = (raw || '').trim();
+    if (!value) return '';
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(value)) return value;
+    if (/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(value)) return `mailto:${value}`;
+    return `https://${value}`;
+};
+
 /* Rich Text Toolbar Component */
 const RichTextToolbar = ({ content, setContent, textAreaRef }) => {
-    const insertTag = (tagStart, tagEnd = '') => {
+    const [colorOpen, setColorOpen] = useState(false);
+
+    const insertAtSelection = (tagStart, tagEnd = '', selectInner = true) => {
         const textarea = textAreaRef.current;
         if (!textarea) return;
 
@@ -29,46 +50,183 @@ const RichTextToolbar = ({ content, setContent, textAreaRef }) => {
         const newText = before + tagStart + text + tagEnd + after;
         setContent(newText);
 
-        // Reset cursor position
         setTimeout(() => {
             textarea.focus();
-            textarea.setSelectionRange(
-                start + tagStart.length,
-                end + tagStart.length
-            );
+            if (selectInner && text) {
+                textarea.setSelectionRange(start + tagStart.length, end + tagStart.length);
+            } else {
+                const cursor = start + tagStart.length + text.length;
+                textarea.setSelectionRange(cursor, cursor);
+            }
+        }, 0);
+    };
+
+    const applyTextColor = (color) => {
+        const textarea = textAreaRef.current;
+        if (!textarea) return;
+
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        if (start === end) {
+            alert('Select the words you want to color first.');
+            setColorOpen(false);
+            return;
+        }
+
+        const selected = content.substring(start, end);
+        // Strip existing color span wrappers on the selection so colors don't nest forever
+        const cleaned = selected
+            .replace(/^<span style="color:\s*[^"]+">/i, '')
+            .replace(/<\/span>$/i, '');
+
+        const markup = color
+            ? `<span style="color: ${color}">${cleaned}</span>`
+            : cleaned;
+
+        const before = content.substring(0, start);
+        const after = content.substring(end);
+        setContent(before + markup + after);
+        setColorOpen(false);
+
+        setTimeout(() => {
+            textarea.focus();
+            const cursor = before.length + markup.length;
+            textarea.setSelectionRange(cursor, cursor);
+        }, 0);
+    };
+
+    const insertLink = () => {
+        const textarea = textAreaRef.current;
+        if (!textarea) return;
+
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selected = content.substring(start, end).trim();
+
+        const rawUrl = window.prompt(
+            'Enter website URL (e.g. https://grda.gov.gh or www.example.com):',
+            selected.startsWith('http') ? selected : 'https://'
+        );
+        if (rawUrl === null) return;
+
+        const href = normalizeUrl(rawUrl);
+        if (!href) return;
+
+        const label = selected && !selected.startsWith('http')
+            ? selected
+            : (window.prompt('Link text to display:', href.replace(/^https?:\/\//i, '')) || href);
+
+        const markup = `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+        const before = content.substring(0, start);
+        const after = content.substring(end);
+        setContent(before + markup + after);
+
+        setTimeout(() => {
+            textarea.focus();
+            const cursor = before.length + markup.length;
+            textarea.setSelectionRange(cursor, cursor);
+        }, 0);
+    };
+
+    const insertEmail = () => {
+        const textarea = textAreaRef.current;
+        if (!textarea) return;
+
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selected = content.substring(start, end).trim();
+
+        const defaultEmail = /^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(selected) ? selected : '';
+        const email = window.prompt('Enter email address:', defaultEmail);
+        if (email === null) return;
+
+        const clean = email.trim();
+        if (!/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(clean)) {
+            alert('Please enter a valid email address.');
+            return;
+        }
+
+        const label = selected && !selected.includes('@') ? selected : clean;
+        const markup = `<a href="mailto:${clean}">${label}</a>`;
+        const before = content.substring(0, start);
+        const after = content.substring(end);
+        setContent(before + markup + after);
+
+        setTimeout(() => {
+            textarea.focus();
+            const cursor = before.length + markup.length;
+            textarea.setSelectionRange(cursor, cursor);
         }, 0);
     };
 
     return (
         <div className="rich-text-toolbar">
             <div className="toolbar-group">
-                <button type="button" className="toolbar-btn" onClick={() => insertTag('<b>', '</b>')} title="Bold">
+                <button type="button" className="toolbar-btn" onClick={() => insertAtSelection('<b>', '</b>')} title="Bold">
                     <Bold />
                 </button>
-                <button type="button" className="toolbar-btn" onClick={() => insertTag('<i>', '</i>')} title="Italic">
+                <button type="button" className="toolbar-btn" onClick={() => insertAtSelection('<i>', '</i>')} title="Italic">
                     <Italic />
                 </button>
             </div>
             <div className="toolbar-group">
-                <button type="button" className="toolbar-btn" onClick={() => insertTag('<h2>', '</h2>')} title="Heading 2">
+                <button type="button" className="toolbar-btn" onClick={() => insertAtSelection('<h2>', '</h2>')} title="Heading 2">
                     <Heading /> <span style={{ fontSize: '10px', marginLeft: '2px', fontWeight: 'bold' }}>2</span>
                 </button>
-                <button type="button" className="toolbar-btn" onClick={() => insertTag('<h3>', '</h3>')} title="Heading 3">
+                <button type="button" className="toolbar-btn" onClick={() => insertAtSelection('<h3>', '</h3>')} title="Heading 3">
                     <Heading /> <span style={{ fontSize: '10px', marginLeft: '2px', fontWeight: 'bold' }}>3</span>
                 </button>
             </div>
             <div className="toolbar-group">
-                <button type="button" className="toolbar-btn" onClick={() => insertTag('<ul>\n<li>', '</li>\n</ul>')} title="Bullet List">
+                <button type="button" className="toolbar-btn" onClick={() => insertAtSelection('<ul>\n<li>', '</li>\n</ul>')} title="Bullet List">
                     <List />
                 </button>
-                <button type="button" className="toolbar-btn" onClick={() => insertTag('<ol>\n<li>', '</li>\n</ol>')} title="Numbered List">
+                <button type="button" className="toolbar-btn" onClick={() => insertAtSelection('<ol>\n<li>', '</li>\n</ol>')} title="Numbered List">
                     <ListOrdered />
                 </button>
             </div>
             <div className="toolbar-group">
-                <button type="button" className="toolbar-btn" onClick={() => insertTag('<blockquote>', '</blockquote>')} title="Quote">
+                <button type="button" className="toolbar-btn" onClick={() => insertAtSelection('<blockquote>', '</blockquote>')} title="Quote">
                     <Quote />
                 </button>
+            </div>
+            <div className="toolbar-group">
+                <button type="button" className="toolbar-btn" onClick={insertLink} title="Insert hyperlink">
+                    <LinkIcon />
+                </button>
+                <button type="button" className="toolbar-btn" onClick={insertEmail} title="Insert email link">
+                    <Mail />
+                </button>
+            </div>
+            <div className="toolbar-group toolbar-color-group">
+                <button
+                    type="button"
+                    className={`toolbar-btn ${colorOpen ? 'active' : ''}`}
+                    onClick={() => setColorOpen((open) => !open)}
+                    title="Text color"
+                >
+                    <Palette />
+                </button>
+                {colorOpen && (
+                    <div className="toolbar-color-panel" role="listbox" aria-label="Text color">
+                        {TEXT_COLORS.map((c) => (
+                            <button
+                                key={c.name}
+                                type="button"
+                                className="toolbar-color-swatch"
+                                title={c.name}
+                                onClick={() => applyTextColor(c.value)}
+                                style={
+                                    c.value
+                                        ? { background: c.value }
+                                        : { background: '#fff', border: '1px dashed #9ca3af' }
+                                }
+                            >
+                                {!c.value && 'A'}
+                            </button>
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     );
@@ -82,14 +240,15 @@ const StoryEditor = () => {
     const [description, setDescription] = useState('');
     const [content, setContent] = useState(''); // Full story content
     const [category, setCategory] = useState('news'); // Default category
+    const [pinned, setPinned] = useState(false);
     const [link, setLink] = useState('');
     const [linkText, setLinkText] = useState('');
     const [statValue, setStatValue] = useState('');
     const [statLabel, setStatLabel] = useState('');
-    const [contentType, setContentType] = useState('text'); // 'text' or 'pdf'
     const [pdfFile, setPdfFile] = useState(null);
     const [pdfPreview, setPdfPreview] = useState(null);
     const [existingPdfUrl, setExistingPdfUrl] = useState('');
+    const [pdfFileName, setPdfFileName] = useState('');
     const [image, setImage] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
     const [existingImageUrl, setExistingImageUrl] = useState('');
@@ -111,16 +270,21 @@ const StoryEditor = () => {
                         setDescription(data.description || '');
                         setContent(data.content || '');
                         setCategory(data.category || 'news');
+                        setPinned(Boolean(data.pinned));
                         setLink(data.link || '');
                         setLinkText(data.linkText || '');
                         if (data.stats) {
                             setStatValue(data.stats.value || '');
                             setStatLabel(data.stats.label || '');
                         }
-                        setContentType(data.contentType || 'text');
                         if (data.pdfUrl) {
                             setExistingPdfUrl(data.pdfUrl);
                             setPdfPreview(data.pdfUrl);
+                            setPdfFileName(data.pdfFileName || 'Document.pdf');
+                        }
+                        // Legacy: stories that were PDF-only still load content if present
+                        if (data.contentType === 'pdf' && data.pdfUrl && !data.content) {
+                            // keep attachment fields; body stays empty
                         }
                         setExistingImageUrl(data.image || '');
                         setImagePreview(data.image || null);
@@ -230,21 +394,27 @@ const StoryEditor = () => {
                 }
             }
 
-            // Upload PDF if selected
+            // Upload PDF attachment if selected
             let pdfUrl = existingPdfUrl;
-            if (contentType === 'pdf' && pdfFile) {
+            let savedPdfName = pdfFileName || '';
+            if (pdfFile) {
                 const pdfRef = ref(storage, `story-pdfs/${Date.now()}_${pdfFile.name}`);
                 await uploadBytes(pdfRef, pdfFile);
                 pdfUrl = await getDownloadURL(pdfRef);
+                savedPdfName = pdfFile.name;
             }
 
+            const hasText = Boolean(content?.trim());
             const storyData = {
                 title,
                 description,
-                contentType,
-                content: contentType === 'text' ? content : '',
-                pdfUrl: contentType === 'pdf' ? pdfUrl : '',
+                // Keep legacy flag for older PDF-only stories; new posts are text + optional attachment
+                contentType: hasText || !pdfUrl ? 'text' : 'pdf',
+                content: content || '',
+                pdfUrl: pdfUrl || '',
+                pdfFileName: pdfUrl ? (savedPdfName || 'Document.pdf') : '',
                 category,
+                pinned,
                 link,
                 linkText,
                 image: imageUrl,
@@ -357,6 +527,21 @@ const StoryEditor = () => {
                     </div>
 
                     <div className="form-group full-width">
+                        <label className="pin-toggle-label">
+                            <input
+                                type="checkbox"
+                                checked={pinned}
+                                onChange={(e) => setPinned(e.target.checked)}
+                            />
+                            <Pin size={16} />
+                            <span>
+                                Pin this story
+                                <small>Pinned stories stay at the top of the homepage, media page, and hero slider.</small>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div className="form-group full-width">
                         <label>Title</label>
                         <input
                             type="text"
@@ -378,85 +563,77 @@ const StoryEditor = () => {
                         />
                     </div>
 
-                    {/* Content Type Toggle */}
-                    <div className="form-group full-width">
-                        <label>Story Content</label>
-                        <div className="content-type-toggle">
-                            <button
-                                type="button"
-                                className={`toggle-btn ${contentType === 'text' ? 'active' : ''}`}
-                                onClick={() => setContentType('text')}
-                            >
-                                <Type size={16} />
-                                Write Text
-                            </button>
-                            <button
-                                type="button"
-                                className={`toggle-btn ${contentType === 'pdf' ? 'active' : ''}`}
-                                onClick={() => setContentType('pdf')}
-                            >
-                                <FileText size={16} />
-                                Upload PDF
-                            </button>
-                        </div>
+                    <div className="form-group full-width has-toolbar">
+                        <label>Full Story Content</label>
+                        <RichTextToolbar content={content} setContent={setContent} textAreaRef={contentRef} />
+                        <textarea
+                            ref={contentRef}
+                            value={content}
+                            onChange={(e) => setContent(e.target.value)}
+                            rows="14"
+                            placeholder="Write the full story here... Use the toolbar above to format text, add links, or email addresses."
+                        />
+                        <p className="form-help">
+                            Tip: select words, then use the palette for color, or the link/email buttons to make them clickable.
+                        </p>
                     </div>
 
-                    {contentType === 'text' ? (
-                        <div className="form-group full-width has-toolbar">
-                            <label>Full Story Content</label>
-                            <RichTextToolbar content={content} setContent={setContent} textAreaRef={contentRef} />
-                            <textarea
-                                ref={contentRef}
-                                value={content}
-                                onChange={(e) => setContent(e.target.value)}
-                                rows="14"
-                                placeholder="Write the full story here... Use the toolbar above to format text."
-                            />
-                            <p className="form-help">
-                                This is the complete article that users will see when they click "Read More"
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="form-group full-width">
-                            <label>PDF Document</label>
-                            <div className="pdf-upload-area">
-                                {pdfPreview ? (
-                                    <div className="pdf-preview-container">
-                                        <iframe
-                                            src={pdfPreview}
-                                            title="PDF Preview"
-                                            className="pdf-preview-embed"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => { setPdfFile(null); setPdfPreview(null); setExistingPdfUrl(''); }}
-                                            className="remove-image-btn"
-                                        >
-                                            <X size={16} /> Remove PDF
-                                        </button>
+                    <div className="form-group full-width">
+                        <label>Attach PDF (optional)</label>
+                        <p className="form-help" style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+                            Readers can view or download this PDF on the story page.
+                        </p>
+                        <div className="pdf-upload-area">
+                            {pdfPreview ? (
+                                <div className="pdf-preview-container">
+                                    <div className="pdf-attached-meta">
+                                        <FileText size={22} />
+                                        <div>
+                                            <strong>{pdfFileName || pdfFile?.name || 'Attached PDF'}</strong>
+                                            <span>Ready to publish — visitors can view or download</span>
+                                        </div>
                                     </div>
-                                ) : (
-                                    <label className="upload-placeholder pdf-placeholder">
-                                        <FileText size={40} />
-                                        <div>Click to upload a PDF document</div>
-                                        <span className="upload-hint">The PDF will be displayed as a scrollable document in the story</span>
-                                        <input
-                                            type="file"
-                                            accept=".pdf,application/pdf"
-                                            onChange={(e) => {
-                                                if (e.target.files[0]) {
-                                                    setPdfFile(e.target.files[0]);
-                                                    setPdfPreview(URL.createObjectURL(e.target.files[0]));
-                                                    setExistingPdfUrl('');
-                                                }
-                                            }}
-                                            style={{ display: 'none' }}
-                                        />
-                                    </label>
-                                )}
-                            </div>
+                                    <iframe
+                                        src={pdfPreview}
+                                        title="PDF Preview"
+                                        className="pdf-preview-embed"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setPdfFile(null);
+                                            setPdfPreview(null);
+                                            setExistingPdfUrl('');
+                                            setPdfFileName('');
+                                        }}
+                                        className="remove-image-btn"
+                                    >
+                                        <X size={16} /> Remove PDF
+                                    </button>
+                                </div>
+                            ) : (
+                                <label className="upload-placeholder pdf-placeholder">
+                                    <FileText size={40} />
+                                    <div>Click to attach a PDF</div>
+                                    <span className="upload-hint">EOIs, forms, reports, circulars — anything readers should open or download</span>
+                                    <input
+                                        type="file"
+                                        accept=".pdf,application/pdf"
+                                        onChange={(e) => {
+                                            if (e.target.files[0]) {
+                                                const file = e.target.files[0];
+                                                setPdfFile(file);
+                                                setPdfFileName(file.name);
+                                                setPdfPreview(URL.createObjectURL(file));
+                                                setExistingPdfUrl('');
+                                            }
+                                        }}
+                                        style={{ display: 'none' }}
+                                    />
+                                </label>
+                            )}
                         </div>
-                    )}
+                    </div>
 
                     <div className="form-grid">
                         <div className="form-group">

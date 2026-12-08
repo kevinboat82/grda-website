@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore';
+import { collection, getDocs, deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { Link } from 'react-router-dom';
 import {
@@ -14,8 +14,10 @@ import {
     ArrowRight,
     Newspaper,
     FolderKanban,
+    Pin,
 } from 'lucide-react';
 import MediaManager from './MediaManager';
+import { sortStories } from '../../utils/sortStories';
 import './Admin.css';
 
 const Dashboard = () => {
@@ -23,6 +25,7 @@ const Dashboard = () => {
     const [projects, setProjects] = useState([]);
     const [mediaCount, setMediaCount] = useState(0);
     const [bulletinCount, setBulletinCount] = useState(0);
+    const [advertCount, setAdvertCount] = useState(0);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('stories');
     const [query, setQuery] = useState('');
@@ -31,7 +34,9 @@ const Dashboard = () => {
         setLoading(true);
         try {
             const storiesSnapshot = await getDocs(collection(db, 'stories'));
-            setStories(storiesSnapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
+            setStories(
+                sortStories(storiesSnapshot.docs.map((d) => ({ id: d.id, ...d.data() })))
+            );
 
             const projectsSnapshot = await getDocs(collection(db, 'projects'));
             setProjects(projectsSnapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
@@ -41,6 +46,9 @@ const Dashboard = () => {
 
             const bulletinsSnapshot = await getDocs(collection(db, 'bulletins'));
             setBulletinCount(bulletinsSnapshot.size);
+
+            const advertsSnapshot = await getDocs(collection(db, 'adverts'));
+            setAdvertCount(advertsSnapshot.size);
         } catch (error) {
             console.error('Error fetching data:', error);
         } finally {
@@ -69,6 +77,23 @@ const Dashboard = () => {
         }
     };
 
+    const handleTogglePin = async (story) => {
+        const nextPinned = !story.pinned;
+        try {
+            await updateDoc(doc(db, 'stories', story.id), { pinned: nextPinned });
+            setStories((prev) =>
+                sortStories(
+                    prev.map((s) =>
+                        s.id === story.id ? { ...s, pinned: nextPinned } : s
+                    )
+                )
+            );
+        } catch (error) {
+            console.error('Error updating pin:', error);
+            alert('Failed to update pin.');
+        }
+    };
+
     const handleDeleteProject = async (id) => {
         if (!window.confirm('Delete this project?')) return;
         try {
@@ -81,13 +106,15 @@ const Dashboard = () => {
 
     const filteredStories = useMemo(() => {
         const q = query.trim().toLowerCase();
-        if (!q) return stories;
-        return stories.filter(
-            (s) =>
-                s.title?.toLowerCase().includes(q) ||
-                s.description?.toLowerCase().includes(q) ||
-                s.category?.toLowerCase().includes(q)
-        );
+        const list = !q
+            ? stories
+            : stories.filter(
+                  (s) =>
+                      s.title?.toLowerCase().includes(q) ||
+                      s.description?.toLowerCase().includes(q) ||
+                      s.category?.toLowerCase().includes(q)
+              );
+        return sortStories(list);
     }, [stories, query]);
 
     const filteredProjects = useMemo(() => {
@@ -122,7 +149,7 @@ const Dashboard = () => {
                     <p className="admin-eyebrow">{greeting}</p>
                     <h1>Dashboard</h1>
                     <p className="admin-subtitle">
-                        Manage stories, projects, media, and bulletins from one place.
+                        Manage stories, projects, media, bulletins, and adverts from one place.
                     </p>
                 </div>
             </header>
@@ -157,11 +184,20 @@ const Dashboard = () => {
                 </button>
                 <Link to="/admin/bulletins" className="admin-stat-card">
                     <div className="admin-stat-icon bulletins">
-                        <Megaphone size={22} />
+                        <FileText size={22} />
                     </div>
                     <div className="admin-stat-info">
                         <span className="admin-stat-label">Bulletins</span>
                         <span className="admin-stat-value">{bulletinCount}</span>
+                    </div>
+                </Link>
+                <Link to="/admin/adverts" className="admin-stat-card">
+                    <div className="admin-stat-icon adverts">
+                        <Megaphone size={22} />
+                    </div>
+                    <div className="admin-stat-info">
+                        <span className="admin-stat-label">Adverts</span>
+                        <span className="admin-stat-value">{advertCount}</span>
                     </div>
                 </Link>
             </section>
@@ -206,6 +242,16 @@ const Dashboard = () => {
                         <div>
                             <strong>Upload bulletin</strong>
                             <span>PDFs by directorate</span>
+                        </div>
+                        <ArrowRight size={16} className="quick-action-arrow" />
+                    </Link>
+                    <Link to="/admin/adverts/upload" className="quick-action-card">
+                        <div className="quick-action-icon">
+                            <Megaphone size={18} />
+                        </div>
+                        <div>
+                            <strong>Publish advert</strong>
+                            <span>Tenders, vacancies & notices</span>
                         </div>
                         <ArrowRight size={16} className="quick-action-arrow" />
                     </Link>
@@ -293,16 +339,36 @@ const Dashboard = () => {
                                                             className="table-image"
                                                         />
                                                         <div>
-                                                            <div className="table-title">{story.title}</div>
+                                                            <div className="table-title">
+                                                                {story.pinned ? (
+                                                                    <Pin
+                                                                        size={14}
+                                                                        className="pin-indicator"
+                                                                        aria-hidden
+                                                                    />
+                                                                ) : null}
+                                                                {story.title}
+                                                            </div>
                                                             {story.category && (
                                                                 <span className="table-chip">{story.category}</span>
                                                             )}
+                                                            {story.pinned ? (
+                                                                <span className="table-chip table-chip-pin">Pinned</span>
+                                                            ) : null}
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td className="table-desc">{story.description}</td>
                                                 <td>
                                                     <div className="table-actions">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleTogglePin(story)}
+                                                            className={`action-btn pin ${story.pinned ? 'active' : ''}`}
+                                                            title={story.pinned ? 'Unpin story' : 'Pin story'}
+                                                        >
+                                                            <Pin size={16} />
+                                                        </button>
                                                         <Link
                                                             to={`/admin/stories/edit/${story.id}`}
                                                             className="action-btn edit"
@@ -342,9 +408,13 @@ const Dashboard = () => {
                                                 className="mobile-card-image"
                                             />
                                             <div className="mobile-card-info">
-                                                <div className="mobile-card-title">{story.title}</div>
+                                                <div className="mobile-card-title">
+                                                    {story.pinned ? <Pin size={14} className="pin-indicator" /> : null}
+                                                    {story.title}
+                                                </div>
                                                 <div className="mobile-card-meta">
                                                     {story.category || 'Story'}
+                                                    {story.pinned ? ' · Pinned' : ''}
                                                 </div>
                                             </div>
                                         </div>
@@ -352,6 +422,14 @@ const Dashboard = () => {
                                         <div className="mobile-card-footer">
                                             <span />
                                             <div className="mobile-card-actions">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleTogglePin(story)}
+                                                    className={`action-btn pin ${story.pinned ? 'active' : ''}`}
+                                                    title={story.pinned ? 'Unpin story' : 'Pin story'}
+                                                >
+                                                    <Pin size={16} />
+                                                </button>
                                                 <Link
                                                     to={`/admin/stories/edit/${story.id}`}
                                                     className="action-btn edit"

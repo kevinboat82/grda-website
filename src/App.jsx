@@ -17,11 +17,14 @@ import MediaManager from './pages/admin/MediaManager';
 import MediaUpload from './pages/admin/MediaUpload';
 import BulletinManager from './pages/admin/BulletinManager';
 import BulletinUpload from './pages/admin/BulletinUpload';
+import AdvertManager from './pages/admin/AdvertManager';
+import AdvertUpload from './pages/admin/AdvertUpload';
 import BoardMembers from './pages/BoardMembers';
 import ExecutiveProfiles from './pages/ExecutiveProfiles';
 import Directorates from './pages/Directorates';
 import Units from './pages/Units';
 import Bulletin from './pages/Bulletin';
+import Adverts from './pages/Adverts';
 import ScrollToTop from './components/ScrollToTop';
 import BackToTop from './components/BackToTop';
 import PrivacyPolicy from './pages/PrivacyPolicy';
@@ -45,6 +48,7 @@ function App() {
           <Route path="services" element={<Services />} />
           <Route path="media" element={<Media />} />
           <Route path="bulletin" element={<Bulletin />} />
+          <Route path="adverts" element={<Adverts />} />
           <Route path="contact" element={<Contact />} />
           <Route path="stories/:id" element={<StoryPage />} />
           <Route path="privacy" element={<PrivacyPolicy />} />
@@ -62,6 +66,8 @@ function App() {
           <Route path="media/upload" element={<MediaUpload />} />
           <Route path="bulletins" element={<BulletinManager />} />
           <Route path="bulletins/upload" element={<BulletinUpload />} />
+          <Route path="adverts" element={<AdvertManager />} />
+          <Route path="adverts/upload" element={<AdvertUpload />} />
         </Route>
         <Route path="/admin/login" element={<Login />} />
       </Routes>

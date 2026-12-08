@@ -22,7 +22,7 @@ export const UNIT_SOURCES = [
 export const SOURCE_TYPES = [
     { value: 'directorate', label: 'Directorate' },
     { value: 'unit', label: 'Unit' },
-    { value: 'authority', label: 'GRDA Authority' },
+    { value: 'authority', label: 'GRDA' },
 ];
 
 export function getSourcesForType(sourceType) {
@@ -32,7 +32,7 @@ export function getSourcesForType(sourceType) {
 }
 
 export function getSourceLabel(sourceType, sourceId, sourceName) {
-    if (sourceType === 'authority') return 'GRDA Authority';
+    if (sourceType === 'authority') return 'GRDA';
     if (sourceName) return sourceName;
     const list = getSourcesForType(sourceType);
     const found = list.find((s) => s.id === sourceId);

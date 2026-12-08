@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import SEO from '../components/SEO';
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Calendar, ArrowRight, X, ChevronLeft, ChevronRight, Images, Search, Clock, Archive, Newspaper, Megaphone, FileText, CalendarDays } from 'lucide-react';
 import { archiveStories, getArchiveMonths } from '../data/archiveStories';
+import { sortStories } from '../utils/sortStories';
 import './Media.css';
 
 // Category definitions
@@ -70,13 +71,9 @@ const Media = () => {
             try {
                 // Fetch Stories
                 const storiesSnapshot = await getDocs(collection(db, "stories"));
-                const storiesData = storiesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                // Sort by createdAt descending
-                storiesData.sort((a, b) => {
-                    const dateA = a.createdAt?.toDate?.() || new Date(a.createdAt) || new Date(0);
-                    const dateB = b.createdAt?.toDate?.() || new Date(b.createdAt) || new Date(0);
-                    return dateB - dateA;
-                });
+                const storiesData = sortStories(
+                    storiesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                );
                 setStories(storiesData);
 
                 // Fetch Media Gallery

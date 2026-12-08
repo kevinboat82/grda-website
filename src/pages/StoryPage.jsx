@@ -1,11 +1,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { doc, getDoc, collection, query, orderBy, limit, getDocs, where } from 'firebase/firestore';
+import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
 import SEO from '../components/SEO';
 import { db } from '../firebase';
-import { ArrowLeft, Calendar, Clock, ChevronRight, Archive, X, FileText } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, ChevronRight, Archive, X, FileText, Download, ExternalLink } from 'lucide-react';
 import { archiveStories, getArchiveMonths } from '../data/archiveStories';
+import { sortStories } from '../utils/sortStories';
 import './StoryDetail.css';
 
 import { Document, Page, pdfjs } from 'react-pdf';
@@ -45,11 +46,12 @@ const StoryPage = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                // Fetch recent posts from Firebase
+                // Fetch recent posts (pinned first, then newest)
                 const storiesRef = collection(db, "stories");
-                const q = query(storiesRef, orderBy("createdAt", "desc"), limit(5));
-                const querySnapshot = await getDocs(q);
-                const recentData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                const querySnapshot = await getDocs(storiesRef);
+                const recentData = sortStories(
+                    querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                ).slice(0, 5);
                 setRecentPosts(recentData);
 
                 // Fetch current story
@@ -165,8 +167,8 @@ const StoryPage = () => {
         const content = contentData;
         if (!content) return <p className="no-content">Full story content coming soon.</p>;
 
-        // Check if content contains HTML tags
-        const hasHTML = /<\/?(p|div|h[1-6]|ul|ol|li|blockquote|b|i|em|strong|br)[\s>]/i.test(content);
+        // Check if content contains HTML tags (including links)
+        const hasHTML = /<\/?(p|div|h[1-6]|ul|ol|li|blockquote|b|i|em|strong|br|a|span)[\s>]/i.test(content);
 
         if (hasHTML) {
             return (
@@ -246,13 +248,46 @@ const StoryPage = () => {
                         {/* Lead paragraph / description */}
                         <p className="story-lead">{story.description}</p>
 
-                        {/* Full content */}
+                        {/* Full content — text write-up, or legacy PDF-only stories */}
                         <div className="story-body">
-                            {renderContent(
-                                story.contentType === 'pdf' ? story.pdfUrl : story.content,
-                                story.contentType
-                            )}
+                            {story.contentType === 'pdf' && story.pdfUrl && !story.content?.trim()
+                                ? renderContent(story.pdfUrl, 'pdf')
+                                : renderContent(story.content, 'text')}
                         </div>
+
+                        {/* PDF attachment — view or download */}
+                        {story.pdfUrl && (story.content?.trim() || story.contentType !== 'pdf') && (
+                            <div className="story-pdf-attachment">
+                                <div className="story-pdf-icon">
+                                    <FileText size={28} />
+                                </div>
+                                <div className="story-pdf-info">
+                                    <h3>Attached document</h3>
+                                    <p>{story.pdfFileName || 'PDF document'}</p>
+                                </div>
+                                <div className="story-pdf-actions">
+                                    <a
+                                        href={story.pdfUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="btn btn-primary story-pdf-btn"
+                                    >
+                                        <ExternalLink size={16} />
+                                        View PDF
+                                    </a>
+                                    <a
+                                        href={story.pdfUrl}
+                                        download={story.pdfFileName || 'document.pdf'}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="btn btn-outline story-pdf-btn"
+                                    >
+                                        <Download size={16} />
+                                        Download
+                                    </a>
+                                </div>
+                            </div>
+                        )}
 
                         {/* External link if provided */}
                         {story.link && (

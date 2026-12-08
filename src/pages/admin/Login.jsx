@@ -41,7 +41,7 @@ const Login = () => {
                         </div>
                         <h1>GRDA Content Admin</h1>
                         <p>
-                            Manage stories, projects, media, and bulletins for the
+                            Manage stories, projects, media, bulletins, and adverts for the
                             Ghana Railway Development Authority website.
                         </p>
                         <Link to="/" className="admin-auth-back-site">

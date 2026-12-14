@@ -2,7 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown, Search } from 'lucide-react';
 import PinkRibbon from './PinkRibbon';
+import ChristmasOrnament from './ChristmasOrnament';
 import { isPinkOctober } from '../utils/pinkOctober';
+import { isChristmas } from '../utils/christmas';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -64,7 +66,18 @@ const Navbar = () => {
     };
 
     return (
-        <header className={`navbar-header ${scrolled ? 'scrolled' : ''}`}>
+        <header className={`navbar-header ${scrolled ? 'scrolled' : ''} ${isChristmas() ? 'navbar-header--christmas' : ''}`}>
+            {isChristmas() && (
+                <div className="navbar-christmas-lights" aria-hidden="true">
+                    {Array.from({ length: 28 }, (_, i) => (
+                        <span
+                            key={i}
+                            className={`navbar-xmas-bulb navbar-xmas-bulb--${i % 3 === 0 ? 'gold' : i % 3 === 1 ? 'red' : 'green'}`}
+                            style={{ animationDelay: `${(i % 7) * 0.28}s` }}
+                        />
+                    ))}
+                </div>
+            )}
             <nav className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
                 <div className="navbar-container">
                     {/* Logo */}
@@ -77,6 +90,11 @@ const Navbar = () => {
                         {isPinkOctober() && (
                             <span className="navbar-pink-ribbon">
                                 <PinkRibbon size={34} />
+                            </span>
+                        )}
+                        {isChristmas() && (
+                            <span className="navbar-christmas-ornament">
+                                <ChristmasOrnament size={32} />
                             </span>
                         )}
                     </NavLink>

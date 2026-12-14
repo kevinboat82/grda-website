@@ -13,7 +13,9 @@ import { routeSchedules } from '../data/schedules';
 import { archiveStories } from '../data/archiveStories';
 import { getSourceLabel } from '../data/bulletinSources';
 import PinkOctoberSection from '../components/PinkOctoberSection';
+import ChristmasSection from '../components/ChristmasSection';
 import { isPinkOctober } from '../utils/pinkOctober';
+import { isChristmas } from '../utils/christmas';
 import { sortStories } from '../utils/sortStories';
 import './Home.css';
 
@@ -240,8 +242,7 @@ const Home = () => {
             </section>
 
             {isPinkOctober() && <PinkOctoberSection />}
-
-
+            {isChristmas() && <ChristmasSection />}
 
             {/* Stats Section */}
             <StatisticsSection />

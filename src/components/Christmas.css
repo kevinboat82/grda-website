@@ -1,0 +1,626 @@
+/* ============================================ */
+/* Christmas — festive seasonal theme           */
+/* Active only when .christmas is on layout     */
+/* ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap');
+
+:root {
+    --xmas-crimson: #B91C1C;
+    --xmas-crimson-deep: #7F1D1D;
+    --xmas-gold: #FFD700;
+    --xmas-gold-soft: #FFE566;
+    --xmas-evergreen: #0B3D2E;
+    --xmas-pine: #14532D;
+    --xmas-snow: #F8FAFC;
+    --xmas-ivory: #FFF8EB;
+}
+
+/* ---------- Navbar ornament ---------- */
+.navbar-christmas-ornament {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.4rem;
+    filter: drop-shadow(0 2px 8px rgba(255, 215, 0, 0.45));
+    animation: xmasOrnamentSway 3.8s ease-in-out infinite;
+    transform-origin: 50% 8%;
+}
+
+/* ---------- Navbar Christmas lights ---------- */
+.navbar-header--christmas {
+    padding-top: 22px;
+}
+
+.navbar-header--christmas.scrolled {
+    padding-top: 16px;
+}
+
+.navbar-christmas-lights {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1400px, calc(100% - 28px));
+    height: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 2;
+    padding: 0 18px;
+}
+
+.navbar-christmas-lights::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 215, 0, 0.55) 8%,
+        rgba(255, 215, 0, 0.75) 50%,
+        rgba(255, 215, 0, 0.55) 92%,
+        transparent
+    );
+    border-radius: 2px;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
+}
+
+.navbar-xmas-bulb {
+    position: relative;
+    width: 9px;
+    height: 12px;
+    margin-top: 5px;
+    border-radius: 40% 40% 48% 48%;
+    box-shadow: 0 0 8px currentColor, 0 0 16px currentColor;
+    animation: xmasTwinkle 2.2s ease-in-out infinite;
+    z-index: 1;
+    flex-shrink: 0;
+}
+
+.navbar-xmas-bulb::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 5px;
+    height: 4px;
+    transform: translateX(-50%);
+    background: #C9A227;
+    border-radius: 1px 1px 0 0;
+}
+
+.navbar-xmas-bulb--gold {
+    background: var(--xmas-gold);
+    color: rgba(255, 215, 0, 0.9);
+}
+
+.navbar-xmas-bulb--red {
+    background: #EF4444;
+    color: rgba(239, 68, 68, 0.9);
+}
+
+.navbar-xmas-bulb--green {
+    background: #22C55E;
+    color: rgba(34, 197, 94, 0.85);
+}
+
+@keyframes xmasOrnamentSway {
+    0%, 100% { transform: rotate(-8deg) translateY(0); }
+    50% { transform: rotate(8deg) translateY(2px); }
+}
+
+/* ---------- Site-wide festive accents ---------- */
+.christmas .gold-stripe-inner {
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(185, 28, 28, 0.22) 8%,
+        rgba(255, 215, 0, 0.45) 28%,
+        rgba(185, 28, 28, 0.55) 50%,
+        rgba(255, 215, 0, 0.45) 72%,
+        rgba(185, 28, 28, 0.22) 92%,
+        transparent 100%
+    );
+}
+
+.christmas .stripe-train {
+    color: rgba(185, 28, 28, 0.75);
+}
+
+.christmas .hero-gold-stripe::before,
+.christmas .hero-gold-stripe::after {
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(185, 28, 28, 0.55) 15%,
+        rgba(255, 215, 0, 0.95) 50%,
+        rgba(185, 28, 28, 0.55) 85%,
+        transparent 100%
+    );
+}
+
+.christmas .hero-curve-accent path {
+    stroke: var(--xmas-gold);
+}
+
+.christmas .footer-accent-bar {
+    background: linear-gradient(
+        90deg,
+        var(--color-secondary),
+        var(--xmas-crimson),
+        var(--xmas-gold),
+        var(--xmas-crimson),
+        var(--color-secondary)
+    );
+}
+
+/* ---------- Snowfall overlay ---------- */
+.christmas-snowfall {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1200;
+    overflow: hidden;
+}
+
+.christmas-flake {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    animation-name: xmasFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+}
+
+@keyframes xmasFall {
+    0% {
+        transform: translate3d(0, -5vh, 0);
+    }
+    100% {
+        transform: translate3d(var(--flake-drift, 20px), 110vh, 0);
+    }
+}
+
+/* ---------- Homepage Christmas section ---------- */
+.christmas-section {
+    position: relative;
+    padding: clamp(3.25rem, 6vw, 5rem) 0;
+    background:
+        linear-gradient(180deg, #f2f6f3 0%, #e8efe9 100%);
+    color: #0f291c;
+    overflow: hidden;
+}
+
+.christmas-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--xmas-crimson) 0 14px,
+        var(--xmas-gold) 14px 28px,
+        var(--color-primary) 28px 42px
+    );
+}
+
+/* String lights */
+.christmas-lights {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    right: 0;
+    height: 24px;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-start;
+    padding: 0 5%;
+    z-index: 2;
+}
+
+.christmas-lights::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 3%;
+    right: 3%;
+    height: 1.5px;
+    background: rgba(15, 41, 28, 0.18);
+}
+
+.christmas-bulb {
+    position: relative;
+    width: 9px;
+    height: 12px;
+    margin-top: 6px;
+    border-radius: 40% 40% 45% 45%;
+    box-shadow: 0 0 6px currentColor;
+    animation: xmasTwinkle 2.6s ease-in-out infinite;
+    z-index: 1;
+}
+
+.christmas-bulb::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 5px;
+    height: 4px;
+    transform: translateX(-50%);
+    background: #8a7020;
+    border-radius: 1px 1px 0 0;
+}
+
+.christmas-bulb--gold {
+    background: #d4af37;
+    color: rgba(212, 175, 55, 0.55);
+}
+
+.christmas-bulb--red {
+    background: #b91c1c;
+    color: rgba(185, 28, 28, 0.45);
+}
+
+.christmas-bulb--green {
+    background: #006b3f;
+    color: rgba(0, 107, 63, 0.4);
+}
+
+@keyframes xmasTwinkle {
+    0%, 100% { opacity: 0.65; }
+    50% { opacity: 1; }
+}
+
+.christmas-inner {
+    position: relative;
+    z-index: 1;
+    padding-top: 1.25rem;
+}
+
+.christmas-board {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.95fr) 1.15fr;
+    gap: clamp(1.5rem, 4vw, 2.75rem);
+    align-items: stretch;
+    margin-bottom: 2.25rem;
+}
+
+.christmas-board-media {
+    margin: 0;
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    min-height: 280px;
+    background: #0f291c;
+}
+
+.christmas-board-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    min-height: 280px;
+    filter: saturate(0.92) contrast(1.03);
+}
+
+.christmas-board-media figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.7rem 1rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(transparent, rgba(15, 41, 28, 0.78));
+}
+
+.christmas-board-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.25rem 0;
+}
+
+.christmas-kicker {
+    margin: 0 0 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--xmas-crimson);
+}
+
+.christmas-board-copy h2 {
+    margin: 0 0 0.9rem;
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    font-size: clamp(2rem, 3.8vw, 2.85rem);
+    font-weight: 600;
+    line-height: 1.18;
+    color: #003d23;
+}
+
+.christmas-board-copy > p {
+    margin: 0 0 1.4rem;
+    color: #3f5548;
+    font-size: 1.02rem;
+    line-height: 1.7;
+    max-width: 36rem;
+}
+
+.christmas-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+}
+
+.christmas-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.65rem 1.1rem;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.christmas-btn-primary {
+    background: #003d23;
+    color: #ffd700;
+}
+
+.christmas-btn-primary:hover {
+    background: #006b3f;
+}
+
+.christmas-btn-secondary {
+    background: transparent;
+    color: #003d23;
+    border: 1.5px solid rgba(0, 61, 35, 0.28);
+}
+
+.christmas-btn-secondary:hover {
+    border-color: #003d23;
+    background: rgba(0, 61, 35, 0.04);
+}
+
+.christmas-notes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-top: 1px solid rgba(15, 41, 28, 0.12);
+}
+
+.christmas-note {
+    padding: 1.35rem 1.25rem 0.35rem 0;
+    border-right: 1px solid rgba(15, 41, 28, 0.1);
+    padding-right: 1.35rem;
+    margin-right: 1.35rem;
+}
+
+.christmas-note:last-child {
+    border-right: none;
+    margin-right: 0;
+    padding-right: 0;
+}
+
+.christmas-note-index {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #b91c1c;
+    margin-bottom: 0.55rem;
+}
+
+.christmas-note h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+    color: #003d23;
+}
+
+.christmas-note p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #4d6357;
+    line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+    .christmas-board {
+        grid-template-columns: 1fr;
+    }
+
+    .christmas-board-media {
+        min-height: 220px;
+        max-height: 280px;
+    }
+
+    .christmas-board-media img {
+        min-height: 220px;
+        max-height: 280px;
+    }
+
+    .christmas-notes {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .christmas-note {
+        border-right: none;
+        margin-right: 0;
+        padding: 1.15rem 0;
+        border-bottom: 1px solid rgba(15, 41, 28, 0.1);
+    }
+
+    .christmas-note:last-child {
+        border-bottom: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar-christmas-ornament svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .navbar-christmas-lights {
+        width: calc(100% - 16px);
+        padding: 0 8px;
+        height: 16px;
+    }
+
+    .navbar-xmas-bulb {
+        width: 7px;
+        height: 10px;
+    }
+
+    .navbar-xmas-bulb:nth-child(n+19) {
+        display: none;
+    }
+
+    .christmas-lights {
+        height: 20px;
+    }
+
+    .christmas-bulb {
+        width: 7px;
+        height: 10px;
+    }
+}
+
+/* ---------- Jingle toggle button ---------- */
+.christmas-jingle-btn {
+    position: fixed;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 1300;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.85rem 1.15rem;
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #7F1D1D 0%, #B91C1C 45%, #14532D 100%);
+    color: #FFE566;
+    font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow:
+        0 10px 28px rgba(127, 29, 29, 0.4),
+        0 0 0 1px rgba(255, 215, 0, 0.12) inset;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    overflow: hidden;
+}
+
+.christmas-jingle-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow:
+        0 14px 34px rgba(127, 29, 29, 0.5),
+        0 0 24px rgba(255, 215, 0, 0.25);
+}
+
+.christmas-jingle-btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.christmas-jingle-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.christmas-jingle-btn.is-playing {
+    background: linear-gradient(135deg, #14532D 0%, #0B3D2E 50%, #7F1D1D 100%);
+    animation: xmasJinglePulse 1.8s ease-in-out infinite;
+}
+
+.christmas-jingle-glow {
+    position: absolute;
+    inset: -40%;
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.28), transparent 60%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+.christmas-jingle-btn.is-playing .christmas-jingle-glow {
+    opacity: 1;
+    animation: xmasJingleGlow 2.2s ease-in-out infinite;
+}
+
+.christmas-jingle-label {
+    position: relative;
+    z-index: 1;
+}
+
+.christmas-jingle-btn svg {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+}
+
+@keyframes xmasJinglePulse {
+    0%, 100% { box-shadow: 0 10px 28px rgba(127, 29, 29, 0.4), 0 0 0 0 rgba(255, 215, 0, 0.35); }
+    50% { box-shadow: 0 12px 32px rgba(20, 83, 45, 0.45), 0 0 0 10px rgba(255, 215, 0, 0); }
+}
+
+@keyframes xmasJingleGlow {
+    0%, 100% { transform: scale(0.9); opacity: 0.45; }
+    50% { transform: scale(1.15); opacity: 0.85; }
+}
+
+@media (max-width: 640px) {
+    .christmas-jingle-btn {
+        left: 1rem;
+        bottom: 1rem;
+        padding: 0.8rem 0.95rem;
+    }
+
+    .christmas-jingle-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .christmas-jingle-btn {
+        width: 52px;
+        height: 52px;
+        justify-content: center;
+        border-radius: 50%;
+        padding: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navbar-christmas-ornament,
+    .christmas-bulb,
+    .navbar-xmas-bulb,
+    .christmas-flake,
+    .christmas-jingle-btn.is-playing,
+    .christmas-jingle-btn.is-playing .christmas-jingle-glow {
+        animation: none !important;
+    }
+
+    .christmas-snowfall {
+        display: none;
+    }
+}
